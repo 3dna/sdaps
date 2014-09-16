@@ -86,8 +86,9 @@ def read_barcode(surface, matrix, x, y, width, height, btype="CODE128"):
     result_quality = -1
     for symbol in scanner.results:
         # Ignore barcodes of the wrong type
-        if str(symbol.type) != btype:
-            continue
+        # if str(symbol.type) != btype:
+        #     continue
+        print "Found symbol " + str(symbol.data) + " with quality: " + str(symbol.quality)
 
         # return the symbol with the highest quality
         if symbol.quality > result_quality:
@@ -107,6 +108,3 @@ def read_barcode(surface, matrix, x, y, width, height, btype="CODE128"):
     #barcode += 1
 
     return result
-
-
-

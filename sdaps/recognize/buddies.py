@@ -281,7 +281,7 @@ class Sheet(model.buddy.Buddy):
         from the image that defines it over to the one that does not.
         ie. if the attribute is None in one and differently in the other image
         it is copied.
-        
+
         """
 
         i = 0
@@ -310,18 +310,19 @@ class Image(model.buddy.Buddy):
 
     def __init__(self, *args):
         model.buddy.Buddy.__init__(self, *args)
+        import qrcode
 
-        if self.obj.sheet.survey.defs.style == "classic":
-            import classic
-        elif self.obj.sheet.survey.defs.style == "code128":
-            import code128
-        elif self.obj.sheet.survey.defs.style == "custom":
-            if not hasattr(self.obj, "style"):
-                import sys
-                log.error(_("No style buddy loaded. This needs to be done for the \"custom\" style!"))
-                sys.exit(1)
-        else:
-            raise AssertionError
+        # if self.obj.sheet.survey.defs.style == "classic":
+        #     import classic
+        # elif self.obj.sheet.survey.defs.style == "code128":
+        #     import code128
+        # elif self.obj.sheet.survey.defs.style == "custom":
+        #     if not hasattr(self.obj, "style"):
+        #         import sys
+        #         log.error(_("No style buddy loaded. This needs to be done for the \"custom\" style!"))
+        #         sys.exit(1)
+        # else:
+        #     raise AssertionError
 
     def calculate_rotation(self):
         if self.obj.ignored:
@@ -595,7 +596,7 @@ class Checkbox(Box):
 
             cr.scale((width - line_width) / 2.0, (height - line_width) / 2.0)
             cr.arc(0, 0, 1.0, 0, 2*math.pi)
-            
+
             # Restore old matrix (without removing the current path)
             cr.restore()
         else:
@@ -616,7 +617,7 @@ class Checkbox(Box):
 
             cr.scale((width - 3*line_width) / 2.0, (height - 3*line_width) / 2.0)
             cr.arc(0, 0, 1.0, 0, 2*math.pi)
-            
+
             # Restore old matrix (without removing the current path)
             cr.restore()
         else:
@@ -628,7 +629,7 @@ class Checkbox(Box):
         del cr
 
         return surf, xoff, yoff
-        
+
 
     def recognize(self):
         img = self.obj.sheet.get_page_image(self.obj.page_number)
@@ -895,4 +896,3 @@ class Textbox(Box):
             self.obj.data.y = self.obj.y
             self.obj.data.width = self.obj.width
             self.obj.data.height = self.obj.height
-
