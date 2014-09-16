@@ -198,7 +198,8 @@
 \fi
 
 % Code 128 implementation in plain TeX
-\input{code128}
+\include{code128}
+\usepackage{graphicx}
 
 % http://www.tex.ac.uk/cgi-bin/texfaq2html?label=isitanum
 \def\IsPositive#1{%
@@ -212,27 +213,28 @@
       \if@style@codecxxviii
         \if@PrintQuestionnaireId
           \begin{scope}[shift={($(\edgeleftmargin, \edgebottommargin) + (\barcodehpad, \barcodevpad)$)}]%
-            \node(barcode)[anchor=south west,outer sep=0,inner sep=0]{\X=\barcodebarwidth\bcorr=\barcodebcorr\barheight=\barcodeheight\expandafter\code\expandafter{\qid}};%
-            \node[below=1mm of barcode,distance=0,anchor=north,outer sep=0,inner sep=0]{\usekomafont{barcodefont}\qid};%
+            \ifstr{\questionnaireidqrcode}{}{}{
+              \node(barcode)[anchor=south west,outer sep=0,inner sep=0]{\includegraphics{\questionnaireidqrcode}};%
+              \node[below=0mm of barcode,distance=0,anchor=north,outer sep=0,inner sep=0]{\usekomafont{barcodefont}\qid};%
+            }
           \end{scope}
         \fi
 
         % We unconditionally print this barcode, it is required for the recognition
         % process.
         \begin{scope}[shift={($(\paperwidth, 0) + (-\edgerightmargin, \edgebottommargin) + (-\barcodehpad, \barcodevpad)$)}]%
-          \pgfmathsetbasenumberlength{4}%
-          \pgfmathdectobase{\paddedpage}{\thepage}{10}% Yes, padding to 4 chars the hard way
-          \edef\barcodechars{\surveyid\paddedpage}%
-          \node(barcode)[anchor=south east,outer sep=0,inner sep=0]{\X=\barcodebarwidth\bcorr=\barcodebcorr\barheight=\barcodeheight\expandafter\code\expandafter{\barcodechars}};%
-          \node[below=1mm of barcode,distance=0,anchor=north,outer sep=0,inner sep=0]{\usekomafont{barcodefont}\surveyid\,\paddedpage};%
+          \ifstr{\surveyidqrcode}{}{}{
+            \node(barcode)[anchor=south east,outer sep=0,inner sep=0]{\includegraphics{\surveyidqrcode}};%
+            \node[below=0mm of barcode,distance=0,anchor=north,outer sep=0,inner sep=0]{\usekomafont{barcodefont}\surveyid};%
+          }
         \end{scope}
-
-        \ifstr{\globalid}{}{}{
-          \begin{scope}[shift={($(\paperwidth/2-\edgerightmargin/2+\edgeleftmargin/2, 0) + (0, \edgebottommargin) + (0, \barcodevpad)$)}]%
-            \node(barcode)[anchor=south,outer sep=0,inner sep=0]{\X=\barcodebarwidth\bcorr=\barcodebcorr\barheight=\barcodeheight\expandafter\code\expandafter{\globalid}};%
-            \node[below=1mm of barcode,distance=0,anchor=north,outer sep=0,inner sep=0]{\usekomafont{barcodefont}\ifstr{\globalidlabel}{}{\globalid}{\globalidlabel}};%
-          \end{scope}
-        }
+        %
+        % \ifstr{\globalid}{}{}{
+        %   \begin{scope}[shift={($(\paperwidth/2-\edgerightmargin/2+\edgeleftmargin/2, 0) + (0, \edgebottommargin) + (0, \barcodevpad)$)}]%
+        %     \node(barcode)[anchor=south,outer sep=0,inner sep=0]{\X=\barcodebarwidth\bcorr=\barcodebcorr\barheight=\barcodeheight\expandafter\code\expandafter{\globalid}};%
+        %     \node[below=1mm of barcode,distance=0,anchor=north,outer sep=0,inner sep=0]{\usekomafont{barcodefont}\ifstr{\globalidlabel}{}{\globalid}{\globalidlabel}};%
+        %   \end{scope}
+        % }
       \fi
 
       \if@style@classic
@@ -449,13 +451,10 @@
     \if@STAMP
       \if@twoside
         \ifodd \thepage%
-          \if@sdaps@lastpage%
-            \ifnum \thepage=1
-              % if we have a one page document, just always stamp the last
-              % page. This means that SDAPS can fall back to simplex mode
-              % automatically.
-              \@sdaps@STAMP
-            \fi
+          \if@forceSTAMP%
+            % Stamp on the last page, even if it is odd
+            % This is simply a convenience to allow duplex for one paged documents
+            \@sdaps@STAMP
           \fi
         \else%
           % questionnaire-id
@@ -474,6 +473,7 @@
       at (current page.center) {\textsc{\translate{draft}}};%
     \fi %
   \end{tikzpicture}%
+
 }
 
 
@@ -515,7 +515,7 @@
   \protectedimmediatewrite\sdapsoutfile{GlobalIDLabel=\globalidlabel}%
   %
   \foreach \qid in \questionnaireids{%
-    \@sdaps@lastpagefalse
+    \@forceSTAMPfalse
     \setcounter{page}{1}
     \if\IsPositive{\qid}%
       \setcounter{questionnaireid}{\qid}%
@@ -537,7 +537,7 @@
     \BODY
 
     % Force a stamp on the next last page of the questionnaire
-    \@sdaps@lastpagetrue
+    \@forceSTAMPtrue
 
     \clearpage
 
@@ -573,7 +573,7 @@
       {\parskip}%
       {\normalfont\Large\bfseries\SS@sectfont}}
 \renewcommand\subsection{
-  \@startsection{subsection}{2}{\z@}%  
+  \@startsection{subsection}{2}{\z@}%
       {0.5\parskip}%
       {0.25\parskip}% These are deleted again for questions
       {}%
@@ -584,7 +584,7 @@
 %\flushbottom
 \onecolumn
 
-\newif\if@sdaps@lastpage\@sdaps@lastpagefalse
+\newif\if@forceSTAMP\@forceSTAMPfalse
 
 % Most of these lengths are hardcoded in the defs.py too. So
 % any modification here will need a corresponding change in
@@ -670,6 +670,8 @@
 \newcounter{surveyidlshw}
 \setcounter{surveyidlshw}{39284}
 \def\surveyid{3420821876}
+\def\surveyidqrcode{}
+\def\questionnaireidqrcode{}
 \newkomafont{surveyidfont}{\ttfamily\textbf}
 
 \newcounter{choicegroupnumchoices}

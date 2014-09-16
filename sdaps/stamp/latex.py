@@ -10,6 +10,8 @@ from sdaps import paths
 from sdaps import defs
 import glob
 
+from sdaps.utils.qrcode import create_qr_code
+
 from sdaps.utils.ugettext import ugettext, ungettext
 _ = ugettext
 
@@ -51,6 +53,9 @@ def create_stamp_pdf(survey, output_filename, questionnaire_ids):
         latex_override.write('\\@STAMPtrue\n')
         latex_override.write('\\@PAGEMARKtrue\n')
         latex_override.write('\\@sdaps@draftfalse\n')
+        latex_override.write('\def\surveyidqrcode{%s}\n' % create_qr_code(survey.survey_id))
+        latex_override.write('\def\questionnaireidqrcode{%s}\n' % create_qr_code(questionnaire_ids[0]))
+
         if questionnaire_ids is not None:
             quoted_ids = [tex_quote_braces(str(id)) for id in questionnaire_ids]
             latex_override.write('\def\questionnaireids{{%s}}\n' % '},{'.join(quoted_ids))
@@ -58,12 +63,12 @@ def create_stamp_pdf(survey, output_filename, questionnaire_ids):
 
         print _("Running %s now twice to generate the stamped questionnaire.") % defs.latex_engine
         os.environ['TEXINPUTS'] = ':' + os.path.abspath(survey.path())
-        subprocess.call([defs.latex_engine, '-halt-on-error',
+        subprocess.call([defs.latex_engine, '-halt-on-error', '-shell-escape',
                          '-interaction', 'batchmode',
                          os.path.join(tmpdir, 'questionnaire.tex')],
                         cwd=tmpdir)
         # And again
-        subprocess.call([defs.latex_engine, '-halt-on-error',
+        subprocess.call([defs.latex_engine, '-halt-on-error', '-shell-escape',
                          '-interaction', 'batchmode',
                          os.path.join(tmpdir, 'questionnaire.tex')],
                         cwd=tmpdir)
@@ -79,4 +84,3 @@ def create_stamp_pdf(survey, output_filename, questionnaire_ids):
         raise
 
     shutil.rmtree(tmpdir)
-

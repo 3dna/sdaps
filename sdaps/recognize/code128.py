@@ -92,6 +92,7 @@ class Image(model.buddy.Buddy):
         return int(code[-4:])
 
     def get_survey_id(self):
+        print "Getting survey id"
         # Returns the survey ID or "None" if it cannot be retrieved
 
         # In this function assume that the rotation is correct already.
@@ -112,6 +113,7 @@ class Image(model.buddy.Buddy):
         return int(code[:-4])
 
     def get_questionnaire_id(self):
+        print "Getting questionnaire id"
         # Returns the questionnaire ID or "None" if it cannot be retrieved
 
         # In this function assume that the rotation is correct already.
@@ -122,12 +124,19 @@ class Image(model.buddy.Buddy):
         code = \
             read_barcode(self.obj.surface.surface, self.obj.matrix.mm_to_px(),
                          0,
-                         paper_height - defs.corner_mark_bottom - defs.code128_vpad - defs.code128_height - 5,
-                         paper_width / 2,
-                         defs.corner_mark_bottom + defs.code128_vpad + defs.code128_height + 5)
+                         paper_height - defs.corner_mark_bottom - 100,
+                         100,
+                         100)
+
+            # read_barcode(self.obj.surface.surface, self.obj.matrix.mm_to_px(),
+            #              0,
+            #              paper_height - defs.corner_mark_bottom - defs.code128_vpad - defs.code128_height - 5,
+            #              paper_width / 2,
+            #              defs.corner_mark_bottom + defs.code128_vpad + defs.code128_height + 5)
 
         # Simply return the code, it may be alphanumeric, we don't care here
         # XXX: Is that assumption sane?
+        print "Found code: " + str(code)
         return code
 
     def get_global_id(self):
@@ -147,5 +156,3 @@ class Image(model.buddy.Buddy):
 
         # Simply return the code, it may be alphanumeric, we don't care here
         return code
-
-

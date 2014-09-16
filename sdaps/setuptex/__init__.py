@@ -33,6 +33,7 @@ from sdaps import log
 from sdaps import paths
 from sdaps import defs
 
+from sdaps.utils.qrcode import create_qr_code
 from sdaps.utils.ugettext import ugettext, ungettext
 _ = ugettext
 
@@ -51,6 +52,9 @@ def write_latex_override_file(survey, draft=False):
     latex_override.write('\setcounter{surveyidlshw}{%i}\n' % (survey.survey_id % (2 ** 16)))
     latex_override.write('\setcounter{surveyidmshw}{%i}\n' % (survey.survey_id / (2 ** 16)))
     latex_override.write('\def\surveyid{%i}\n' % (survey.survey_id))
+    path = create_qr_code(survey.survey_id)
+    latex_override.write('\def\surveyidqrcode{%s}\n' % path)
+    latex_override.write('\def\questionnaireidqrcode{%s}\n' % path)
     if not draft:
         latex_override.write('% We turn off draft mode if questionnaire IDs are not printed.\n')
         latex_override.write('\\if@PrintQuestionnaireId\n')
@@ -110,11 +114,11 @@ def setup(survey, questionnaire_tex, additionalqobjects=None, extra_files=[]):
             shutil.copyfile(add_file, survey.path(os.path.basename(add_file)))
 
         print _("Running %s now twice to generate the questionnaire.") % defs.latex_engine
-        subprocess.call([defs.latex_engine, '-halt-on-error',
+        subprocess.call([defs.latex_engine, '-halt-on-error', '-shell-escape',
                          '-interaction', 'batchmode', 'questionnaire.tex'],
                         cwd=survey.path())
         # And again, without the draft mode
-        subprocess.call([defs.latex_engine, '-halt-on-error',
+        subprocess.call([defs.latex_engine, '-halt-on-error', '-shell-escape',
                          '-interaction', 'batchmode', 'questionnaire.tex'],
                         cwd=survey.path())
         if not os.path.exists(survey.path('questionnaire.pdf')):
@@ -127,10 +131,6 @@ def setup(survey, questionnaire_tex, additionalqobjects=None, extra_files=[]):
         # Parse qobjects
         try:
             sdapsfileparser.parse(survey)
-
-            for qobject in survey.questionnaire.qobjects:
-                qobject.setup.validate()
-
         except Exception, e:
             log.error(_("Caught an Exception while parsing the SDAPS file. The current state is:"))
             print >>sys.stderr, unicode(survey.questionnaire)
@@ -154,11 +154,11 @@ def setup(survey, questionnaire_tex, additionalqobjects=None, extra_files=[]):
         write_latex_override_file(survey)
         print _("Running %s now twice to generate the questionnaire.") % defs.latex_engine
         os.remove(survey.path('questionnaire.pdf'))
-        subprocess.call([defs.latex_engine, '-halt-on-error',
+        subprocess.call([defs.latex_engine, '-halt-on-error', '-shell-escape',
                          '-interaction', 'batchmode', 'questionnaire.tex'],
                         cwd=survey.path())
         # And again, without the draft mode
-        subprocess.call([defs.latex_engine, '-halt-on-error',
+        subprocess.call([defs.latex_engine, '-halt-on-error', '-shell-escape',
                          '-interaction', 'batchmode', 'questionnaire.tex'],
                         cwd=survey.path())
         if not os.path.exists(survey.path('questionnaire.pdf')):
@@ -180,4 +180,3 @@ def setup(survey, questionnaire_tex, additionalqobjects=None, extra_files=[]):
     except:
         log.error(_("An error occured in the setup routine. The survey directory still exists. You can for example check the questionnaire.log file for LaTeX compile errors."))
         raise
-
