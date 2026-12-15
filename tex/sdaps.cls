@@ -161,6 +161,8 @@
 \pagestyle{scrheadings}
 
 % hyperrefs
+% KOMA-Script 3.26 loads bookmark after hyperref, and bookmark fails on our global style=qr option
+\KOMAoptions{bookmarkpackage=false}
 \RequirePackage{url}
 \RequirePackage{hyperref}
 \hypersetup{%
