@@ -216,7 +216,14 @@ class Sheet(model.buddy.Buddy):
                           self.obj.images[0].tiff_page,
                           self.obj.survey_id,
                           self.obj.survey.survey_id))
-                self.obj.valid = 0
+                if self.obj.survey_id is None:
+                    self.obj.valid = 0
+                else:
+                    # A LaTeX update changes the ID of sheets that are already printed, so accept them
+                    for image in self.obj.images:
+                        if image.survey_id == self.obj.survey_id:
+                            image.survey_id = self.obj.survey.survey_id
+                    self.obj.survey_id = self.obj.survey.survey_id
         else:
             # Assume that the data is from the correct survey
             self.obj.survey_id = self.obj.survey.survey_id
